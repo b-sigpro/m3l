@@ -1,7 +1,10 @@
 # Copyright (C) 2025 National Institute of Advanced Industrial Science and Technology (AIST)
 # SPDX-License-Identifier: MIT
 
+from typing import Any, overload
+
 from functools import partial
+import warnings
 
 import torch
 from torch import nn
@@ -9,6 +12,7 @@ from torch import nn
 from torchaudio.transforms import AmplitudeToDB, MelSpectrogram
 
 from m3l.common.nn import TupleSequential
+from m3l.common.preprocessors import Inputs, Targets
 
 
 class Preprocessor(nn.Module):
@@ -26,8 +30,8 @@ class Preprocessor(nn.Module):
         logmel_transforms (list[nn.Module], optional): List of transformations to apply to the log-mel spectrogram.
 
     Returns:
-        dict: A dictionary containing the waveform, mel spectrogram, and log-mel spectrogram.
-        torch.Tensor | None: Optional target tensor if provided.
+        Inputs: A dictionary containing the waveform, mel spectrogram, and log-mel spectrogram.
+        tuple[Inputs, Targets]: Features and updated targets when targets are supplied.
     """
 
     def __init__(
@@ -41,6 +45,12 @@ class Preprocessor(nn.Module):
         logmel_transforms: list[nn.Module] | None = None,
     ):
         super().__init__()
+        warnings.warn(
+            "m3l.audio.common.preprocessors.Preprocessor is deprecated. "
+            "Use m3l.common.preprocessors.Preprocessor instead.",
+            FutureWarning,
+            stacklevel=2,
+        )
 
         self.mel = MelSpectrogram(
             sample_rate=sample_rate,
@@ -58,11 +68,36 @@ class Preprocessor(nn.Module):
         self.mel_transforms = TupleSequential(*mel_transforms if mel_transforms is not None else [])
         self.logmel_transforms = TupleSequential(*logmel_transforms if logmel_transforms is not None else [])
 
+    @overload
+    def forward(
+        self,
+        inputs: Inputs | None = None,
+        targets: None = None,
+        **kwargs: Any,
+    ) -> Inputs: ...
+
+    @overload
+    def forward(
+        self,
+        inputs: Inputs | None,
+        targets: Targets,
+        **kwargs: Any,
+    ) -> tuple[Inputs, Targets]: ...
+
     @torch.autocast("cuda", enabled=False)
     def forward(
-        self, wav: torch.Tensor, y: torch.Tensor | None = None
-    ) -> tuple[dict[str, torch.Tensor], torch.Tensor | None]:
-        B, _ = wav.shape
+        self,
+        inputs: Inputs | None = None,
+        targets: Targets | None = None,
+        **kwargs: Any,
+    ) -> Inputs | tuple[Inputs, Targets]:
+        if inputs is not None and kwargs:
+            raise TypeError("Pass either an inputs dictionary or keyword inputs, not both.")
+
+        features = dict(kwargs) if inputs is None else dict(inputs)
+        processed_targets = None if targets is None else dict(targets)
+        wav = features["wav"]
+        y = None if processed_targets is None else processed_targets.get("y")
 
         wav, y = self.wav_transforms(wav, y)
 
@@ -70,4 +105,10 @@ class Preprocessor(nn.Module):
 
         logx, y = self.logmel_transforms(self.to_db(x).clamp(-50, 80), y)
 
-        return {"wav": wav, "x": x, "logx": logx}, y
+        features.update(wav=wav, x=x, logx=logx)
+        if processed_targets is not None:
+            if "y" in processed_targets:
+                processed_targets["y"] = y
+            return features, processed_targets
+
+        return features

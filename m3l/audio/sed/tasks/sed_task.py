@@ -14,7 +14,7 @@ from aiaccel.torch.lightning import OptimizerConfig, OptimizerLightningModule
 import sed_scores_eval
 from torchmetrics.classification.f_beta import BinaryF1Score, MultilabelF1Score
 
-from m3l.audio.common.preprocessors.preprocessor import Preprocessor
+from m3l.common.preprocessors import Preprocessor
 
 
 @dataclass
@@ -103,7 +103,7 @@ class SEDTask(OptimizerLightningModule):
     def forward(
         self, wav: torch.Tensor, return_context: bool = False
     ) -> torch.Tensor | tuple[torch.Tensor, dict[str, torch.Tensor]]:
-        feats, _ = self.preprocessor(wav)
+        feats = self.preprocessor(wav=wav)
 
         if self.freezed_model is not None:
             feats["emb"] = self.freezed_model(feats)
@@ -125,7 +125,8 @@ class SEDTask(OptimizerLightningModule):
         wav, y, _ = batch["strong"]
 
         # preprocess data
-        feats, y = self.preprocessor(wav, y)
+        feats, targets = self.preprocessor(wav=wav, targets={"y": y})
+        y = targets["y"]
 
         # predict labels
         if self.freezed_model is not None:
@@ -165,7 +166,8 @@ class SEDTask(OptimizerLightningModule):
 
         wav, y, filenames = batch["strong"]
 
-        feats, y = self.preprocessor(wav, y)
+        feats, targets = self.preprocessor(wav=wav, targets={"y": y})
+        y = targets["y"]
 
         if self.freezed_model is not None:
             feats["emb"] = self.freezed_model(feats)

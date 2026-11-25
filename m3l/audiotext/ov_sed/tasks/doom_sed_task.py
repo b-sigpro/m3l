@@ -14,8 +14,8 @@ from torch.nn import functional as fn
 
 from aiaccel.torch.lightning import OptimizerConfig
 
-from m3l.audio.common.preprocessors.preprocessor import Preprocessor
 from m3l.audio.sed.tasks.sed_task import SEDTask
+from m3l.common.preprocessors import Preprocessor
 
 
 @dataclass
@@ -62,7 +62,7 @@ class DOOMSEDTask(SEDTask):
     def forward(
         self, wav: torch.Tensor, labels: list[list[str]], return_context: bool = False
     ) -> torch.Tensor | tuple[torch.Tensor, dict[str, torch.Tensor]]:  # type: ignore[override]
-        feats, _ = self.preprocessor(wav)
+        feats = self.preprocessor(wav=wav)
 
         if self.freezed_model is not None:
             feats["emb"] = self.freezed_model(feats)
@@ -88,7 +88,8 @@ class DOOMSEDTask(SEDTask):
         # labels = self.text_normalizer(labels)
 
         # preprocess data
-        feats, y = self.preprocessor(wav, y)
+        feats, targets = self.preprocessor(wav=wav, targets={"y": y})
+        y = targets["y"]
 
         # predict labels
         if self.freezed_model is not None:
@@ -145,7 +146,8 @@ class DOOMSEDTask(SEDTask):
 
         # labels = self.text_normalizer(labels)
 
-        feats, y = self.preprocessor(wav, y)
+        feats, targets = self.preprocessor(wav=wav, targets={"y": y})
+        y = targets["y"]
 
         if self.freezed_model is not None:
             feats["emb"] = self.freezed_model(feats)

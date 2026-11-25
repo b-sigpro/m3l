@@ -8,8 +8,8 @@ from torch.optim.swa_utils import AveragedModel, get_ema_multi_avg_fn
 
 from aiaccel.torch.lightning import OptimizerConfig
 
-from m3l.audio.common.preprocessors.preprocessor import Preprocessor
 from m3l.audio.sed.tasks.sed_task import SEDTask, Snapshot
+from m3l.common.preprocessors import Preprocessor
 
 
 class WeakEMASEDTask(SEDTask):
@@ -114,9 +114,11 @@ class WeakEMASEDTask(SEDTask):
         wav_uns, *_ = batch["unsup"]
 
         # preprocess data
-        feats_str, y_str = self.preprocessor(wav_str, y_str)
-        feats_wek, y_wek = self.preprocessor(wav_wek, y_wek)
-        feats_uns, _ = self.preprocessor(wav_uns)
+        feats_str, targets = self.preprocessor(wav=wav_str, targets={"y": y_str})
+        y_str = targets["y"]
+        feats_wek, targets = self.preprocessor(wav=wav_wek, targets={"y": y_wek})
+        y_wek = targets["y"]
+        feats_uns = self.preprocessor(wav=wav_uns)
 
         feats = {k: torch.concat((v_str, feats_wek[k], feats_uns[k])) for k, v_str in feats_str.items()}
 

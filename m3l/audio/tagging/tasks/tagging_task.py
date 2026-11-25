@@ -10,7 +10,7 @@ from torch.nn import functional as fn
 from aiaccel.torch.lightning import OptimizerConfig, OptimizerLightningModule
 from torchmetrics.classification import MultilabelAveragePrecision
 
-from m3l.audio.common.preprocessors.preprocessor import Preprocessor
+from m3l.common.preprocessors import Preprocessor
 
 
 @dataclass
@@ -68,7 +68,7 @@ class TaggingTask(OptimizerLightningModule):
         self.avg_precision = MultilabelAveragePrecision(n_class)
 
     def forward(self, wav: torch.Tensor) -> torch.Tensor:
-        feats, _ = self.preprocessor(wav)
+        feats = self.preprocessor(wav=wav)
 
         y_pred = self.model(feats)
 
@@ -86,7 +86,8 @@ class TaggingTask(OptimizerLightningModule):
 
         # preprocess data
         with torch.autocast("cuda", enabled=False):
-            feats, y = self.preprocessor(wav, y)
+            feats, targets = self.preprocessor(wav=wav, targets={"y": y})
+            y = targets["y"]
 
         # predict labels
         y_pred = self.model(feats, return_logits=True)
