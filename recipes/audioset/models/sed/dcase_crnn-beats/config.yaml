@@ -76,26 +76,48 @@ task:
   calc_event_metrics: False
   
   preprocessor:
-    _target_: m3l.audio.common.preprocessors.Preprocessor
-    sample_rate: ${sample_rate}
-    n_fft: ${n_fft}
-    hop_length: ${hop_length}
-    n_mels: ${n_mels}
-    wav_transforms:
-      - _target_: m3l.audio.common.preprocessors.scale.Scale
+    _target_: m3l.common.preprocessors.Preprocessor
+    transforms:
+      - _target_: m3l.common.preprocessors.Scale
         normalize: "none"
-    mel_transforms:
-      - _target_: m3l.audio.common.preprocessors.mixup.Mixup
-    logmel_transforms:
-      - _target_: m3l.audio.common.preprocessors.normalize.Normalize
+      - _target_: m3l.common.preprocessors.MelSpectrogram
+        sample_rate: ${sample_rate}
+        n_fft: ${n_fft}
+        hop_length: ${hop_length}
+        n_mels: ${n_mels}
+        output_key: x
+        power: 1.0
+        layout: BFT
+        drop_input: false
+      - _target_: m3l.common.preprocessors.Mixup
+        input_keys: x
+        target_keys: y
+      - _target_: m3l.common.preprocessors.AmplitudeToDB
+        input_key: x
+        output_key: logx
+        stype: magnitude
+        amin: 1e-5
+        drop_input: true
+      - _target_: m3l.common.preprocessors.Clamp
+        input_keys: logx
+        min_value: -50
+        max_value: 80
+      - _target_: m3l.common.preprocessors.Normalize
+        input_keys: logx
         num_channels: ${n_mels}
-      - _target_: m3l.audio.common.preprocessors.clamp.Clamp
-      - _target_: m3l.audio.common.preprocessors.spec_augment.SpecAugment
+        channel_dim: 1
+      - _target_: m3l.common.preprocessors.Clamp
+        input_keys: logx
+      - _target_: m3l.common.preprocessors.SpecAugment
+        input_keys: logx
+        freq_dim: -2
+        time_dim: -1
         n_time_masks: 2
         time_mask_param: 50
         n_freq_masks: 2
         freq_mask_param: 10
-      - _target_: m3l.audio.common.preprocessors.gaussian_noise.GaussianNoise
+      - _target_: m3l.common.preprocessors.GaussianNoise
+        input_keys: logx
 
   model:
     _target_: m3l.audio.sed.models.strong_model.StrongSEDModel

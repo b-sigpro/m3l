@@ -136,12 +136,20 @@ class Scale(SameDomainTransform):
 
 
 class Clamp(SameDomainTransform):
-    def __init__(self, input_keys: str | Iterable[str] = "logmel", value: float = 6):
+    def __init__(
+        self,
+        input_keys: str | Iterable[str] = "logmel",
+        value: float = 6,
+        min_value: float | None = None,
+        max_value: float | None = None,
+    ):
         super().__init__(input_keys)
         self.value = value
+        self.min_value = -value if min_value is None else min_value
+        self.max_value = value if max_value is None else max_value
 
     def transform(self, value: torch.Tensor) -> torch.Tensor:
-        return value.clip(-self.value, self.value)
+        return value.clip(self.min_value, self.max_value)
 
 
 class GaussianNoise(SameDomainTransform):
