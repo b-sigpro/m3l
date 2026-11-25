@@ -42,12 +42,12 @@ class VisualizerCallback(lt.Callback):
         # plot predictions
         fig, axs = plt.subplots(3, 1, figsize=[8, 8], sharex=True)
 
-        axs[0].imshow(dump.logx, origin="lower", aspect="auto")
+        axs[0].imshow(dump.logx.T, origin="lower", aspect="auto")
 
-        lorder = np.argsort(10 * dump.y.sum(axis=-1) + dump.y_pred.sum(axis=-1))[-16:]
+        lorder = np.argsort(10 * dump.y.sum(axis=0) + dump.y_pred.sum(axis=0))[-16:]
         kwargs = dict(aspect="auto", interpolation="none", origin="lower", vmin=0, vmax=1)
-        axs[1].imshow(dump.y[lorder].repeat(self.time_stretch, axis=-1), **kwargs)
-        axs[2].imshow(dump.y_pred[lorder].repeat(self.time_stretch, axis=-1), **kwargs)
+        axs[1].imshow(dump.y.T[lorder].repeat(self.time_stretch, axis=-1), **kwargs)
+        axs[2].imshow(dump.y_pred.T[lorder].repeat(self.time_stretch, axis=-1), **kwargs)
 
         for ax in axs[1:]:
             ax.set_yticks(range(len(lorder)))

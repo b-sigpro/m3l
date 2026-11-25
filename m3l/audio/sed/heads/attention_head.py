@@ -18,8 +18,20 @@ class AttentionHead(nn.Module):
 
     def __init__(self, n_channels: int, n_class: int):
         super().__init__()
-        self.attention_head = nn.Sequential(nn.Conv1d(n_channels, n_class, 1), nn.Softmax(-2))
+        self.attention_head = nn.Sequential(nn.Linear(n_channels, n_class), nn.Softmax(-1))
 
     def forward(self, h: torch.Tensor, y_strong: torch.Tensor):
         att = self.attention_head(h)
-        return (att * y_strong).mean(-1) / att.mean(-1).clip(1e-6)
+        return (att * y_strong).mean(1) / att.mean(1).clip(1e-6)
+
+    def _load_from_state_dict(
+        self, state_dict, prefix, local_metadata, strict, missing_keys, unexpected_keys, error_msgs
+    ):
+        # Convert legacy Conv1d weights for checkpoint compatibility.
+        key = prefix + "attention_head.0.weight"
+        if key in state_dict and state_dict[key].ndim == 3 and state_dict[key].shape[-1] == 1:
+            state_dict[key] = state_dict[key].squeeze(-1)
+
+        super()._load_from_state_dict(
+            state_dict, prefix, local_metadata, strict, missing_keys, unexpected_keys, error_msgs
+        )

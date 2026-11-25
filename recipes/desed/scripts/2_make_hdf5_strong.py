@@ -79,7 +79,7 @@ class SEDHDF5Writer(HDF5Writer[Path, tuple[pd.DataFrame, list[str]]]):
         wav = wav[: 10 * self.sample_rate]
         wav = np.r_[wav, np.zeros(self.sample_rate * 10 - len(wav), dtype=np.float32)]
 
-        label_mat = np.zeros([10, 10 * 1000 // self.label_resolution], dtype=np.int8)
+        label_mat = np.zeros([10 * 1000 // self.label_resolution, 10], dtype=np.int8)
         for _, (_, start, end, label) in annotations.loc[annotations["filename"] == name].iterrows():
             if isnan(start):
                 continue
@@ -89,7 +89,7 @@ class SEDHDF5Writer(HDF5Writer[Path, tuple[pd.DataFrame, list[str]]]):
             start_tidx = floor(start * 1000 / self.label_resolution)
             end_tidx = ceil(end * 1000 / self.label_resolution)
 
-            label_mat[lidx, start_tidx:end_tidx] = 1
+            label_mat[start_tidx:end_tidx, lidx] = 1
 
         return {name: {"wav": wav, "label": label_mat}}
 

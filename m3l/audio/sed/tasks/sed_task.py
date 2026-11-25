@@ -205,7 +205,7 @@ class SEDTask(OptimizerLightningModule):
         y: torch.Tensor,
         filenames: list[str],
     ) -> None:
-        self.f1_score.update(y_pred, y)
+        self.f1_score.update(y_pred.transpose(-2, -1), y.transpose(-2, -1))
         for filename, y_pred_ in zip(filenames, y_pred.detach().cpu().numpy()):
             self.val_buffer[filename] = y_pred_
 
@@ -222,8 +222,8 @@ class SEDTask(OptimizerLightningModule):
         sub_scores = {}
         for filename, y_pred_ in self.val_buffer.items():
             sub_scores[filename[:-4]] = sed_scores_eval.io.create_score_dataframe(
-                y_pred_.T,
-                self.time_resolution * np.arange(y_pred_.shape[-1] + 1),
+                y_pred_,
+                self.time_resolution * np.arange(y_pred_.shape[0] + 1),
                 self.label_names,
             )
         scores_list = [None for _ in range(dist.get_world_size())]

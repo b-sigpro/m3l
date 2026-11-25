@@ -66,7 +66,6 @@ task:
         n_mels: ${n_mels}
         output_key: x
         power: 1.0
-        layout: BFT
         drop_input: false
       - _target_: m3l.common.preprocessors.Mixup
         input_keys: x
@@ -84,13 +83,10 @@ task:
       - _target_: m3l.common.preprocessors.Normalize
         input_keys: logx
         num_channels: ${n_mels}
-        channel_dim: 1
       - _target_: m3l.common.preprocessors.Clamp
         input_keys: logx
       - _target_: m3l.common.preprocessors.SpecAugment
         input_keys: logx
-        freq_dim: -2
-        time_dim: -1
         n_time_masks: 2
         time_mask_param: 50
         n_freq_masks: 2

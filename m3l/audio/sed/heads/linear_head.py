@@ -13,4 +13,16 @@ class LinearHead(nn.Sequential):
     """
 
     def __init__(self, n_channels: int, n_class: int):
-        super().__init__(nn.Conv1d(n_channels, n_class, 1), nn.Sigmoid())
+        super().__init__(nn.Linear(n_channels, n_class), nn.Sigmoid())
+
+    def _load_from_state_dict(
+        self, state_dict, prefix, local_metadata, strict, missing_keys, unexpected_keys, error_msgs
+    ):
+        # Convert legacy Conv1d weights for checkpoint compatibility.
+        key = prefix + "0.weight"
+        if key in state_dict and state_dict[key].ndim == 3 and state_dict[key].shape[-1] == 1:
+            state_dict[key] = state_dict[key].squeeze(-1)
+
+        super()._load_from_state_dict(
+            state_dict, prefix, local_metadata, strict, missing_keys, unexpected_keys, error_msgs
+        )

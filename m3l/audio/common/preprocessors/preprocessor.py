@@ -99,16 +99,19 @@ class Preprocessor(nn.Module):
         wav = features["wav"]
         y = None if processed_targets is None else processed_targets.get("y")
 
+        if y is not None and y.ndim == 3:
+            y = y.transpose(-2, -1)
+
         wav, y = self.wav_transforms(wav, y)
 
         x, y = self.mel_transforms(self.mel(wav), y)
 
         logx, y = self.logmel_transforms(self.to_db(x).clamp(-50, 80), y)
 
-        features.update(wav=wav, x=x, logx=logx)
+        features.update(wav=wav, x=x.transpose(-2, -1), logx=logx.transpose(-2, -1))
         if processed_targets is not None:
             if "y" in processed_targets:
-                processed_targets["y"] = y
+                processed_targets["y"] = y.transpose(-2, -1) if y is not None and y.ndim == 3 else y
             return features, processed_targets
 
         return features

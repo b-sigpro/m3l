@@ -20,10 +20,10 @@ class MedianFilter(nn.Sequential):
             the temporal dimension.
 
     Returns:
-        torch.Tensor: Filtered tensor of shape ``[B, C, T]``, where
+        torch.Tensor: Filtered tensor of shape ``[B, T, C]``, where
         ``B`` is the batch size, ``C`` is the channel dimension, and
         ``T`` is the temporal length.
     """
 
     def __init__(self, filter_size: int):
-        super().__init__(Rearrange("b c t -> b c t 1"), MedianBlur((filter_size, 1)), Rearrange("b c t 1 -> b c t"))
+        super().__init__(Rearrange("b t c -> b c t 1"), MedianBlur((filter_size, 1)), Rearrange("b c t 1 -> b t c"))

@@ -107,7 +107,7 @@ class DOOMSEDTask(SEDTask):
 
         # make mask
         loss_str = fn.binary_cross_entropy_with_logits(y_pred_str_logit, y)
-        loss_str_clip = fn.binary_cross_entropy_with_logits(y_pred_wek_logit, torch.amax(y, dim=-1))
+        loss_str_clip = fn.binary_cross_entropy_with_logits(y_pred_wek_logit, torch.amax(y, dim=1))
 
         loss = loss_str + loss_str_clip * self.alpha_clip
 
@@ -157,8 +157,8 @@ class DOOMSEDTask(SEDTask):
 
         y_pred = self.postprocessor(y_pred_logit.sigmoid())
         self.update_sed_metrics(
-            rearrange(y_pred, "b c t -> (b c) t").float(),
-            rearrange(y, "b c t -> (b c) t").float(),
+            rearrange(y_pred, "b t c -> (b c) t").float(),
+            rearrange(y, "b t c -> (b c) t").float(),
             filenames,
         )
 

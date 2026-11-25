@@ -23,7 +23,7 @@ class CNNBEATsEncoder(nn.Module):
         super().__init__()
 
         self.cnn = nn.Sequential(
-            Rearrange("b f t -> b 1 f t"),
+            Rearrange("b t f -> b 1 f t"),
             #
             ConvBlock2d(1, ch := 64, 3, 2, dropout),
             ConvBlock2d(ch, ch := 128, 3, 2, dropout),
@@ -44,4 +44,4 @@ class CNNBEATsEncoder(nn.Module):
         h_emb = rearrange(feats["emb"], "b t c -> b c t")
         h_emb = fn.adaptive_avg_pool1d(h_emb, h.shape[-1])  # [B, C, T]
 
-        return self.lin_emb(torch.concat((h, h_emb), dim=1))
+        return self.lin_emb(torch.concat((h, h_emb), dim=1)).transpose(-2, -1)

@@ -62,7 +62,7 @@ class CNN14(nn.Sequential):
         super().__init__()
 
         self.cnn = nn.Sequential(
-            Rearrange("b f t -> b 1 f t"),
+            Rearrange("b t f -> b 1 f t"),
             #
             ConvBlock2d(1, ch := 64, 3, 2, dropout),
             ConvBlock2d(ch, ch := 128, 3, 2, dropout),

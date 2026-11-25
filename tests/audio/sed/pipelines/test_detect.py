@@ -24,11 +24,11 @@ class DummyModel(torch.nn.Module):
     def forward(self, wav, return_context=False):
         assert not self.training
         assert torch.is_inference_mode_enabled()
-        scores = wav.unsqueeze(1).repeat(1, 2, 1)
+        scores = wav.unsqueeze(-1).repeat(1, 1, 2)
         if torch.is_autocast_enabled("cpu"):
             scores = scores.to(torch.bfloat16)
         if return_context:
-            return scores, {"waveform": scores[:, 0], "indices": torch.arange(wav.shape[-1]).unsqueeze(0)}
+            return scores, {"waveform": scores[..., 0], "indices": torch.arange(wav.shape[-1]).unsqueeze(0)}
         return scores
 
 
@@ -96,7 +96,7 @@ def test_detect_pipeline(monkeypatch, tmp_path, mode, duration, save_context, us
 
         assert output["label_names"] == DummyModel.label_names
         assert output["y_pred"].dtype == np.float32
-        np.testing.assert_array_equal(output["y_pred"], np.stack([expected, expected]))
+        np.testing.assert_array_equal(output["y_pred"], np.stack([expected, expected], axis=-1))
         assert ("context" in output) == save_context
         if save_context:
             np.testing.assert_array_equal(output["context"]["waveform"], expected)

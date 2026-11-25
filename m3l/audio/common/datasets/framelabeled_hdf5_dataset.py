@@ -28,7 +28,7 @@ class FrameLabeledHDF5Dataset(Dataset):
     Returns:
         tuple[torch.Tensor, torch.Tensor, str]:
             - wav (torch.Tensor): The waveform tensor.
-            - label (torch.Tensor): The frame-level label tensor (float32).
+            - label (torch.Tensor): The frame-level label tensor (T, C), float32.
             - group_name (str): The group name corresponding to the sample.
     """
 

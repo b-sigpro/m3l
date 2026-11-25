@@ -40,8 +40,8 @@ def main():
         label_names = data["label_names"]
 
         scores[pkl_filename.stem] = sed_scores_eval.io.create_score_dataframe(
-            y_pred.T,
-            args.label_resolution / 1000 * np.arange(y_pred.shape[-1] + 1),
+            y_pred,
+            args.label_resolution / 1000 * np.arange(y_pred.shape[0] + 1),
             label_names,
         )
 

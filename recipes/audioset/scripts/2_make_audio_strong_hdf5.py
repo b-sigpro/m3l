@@ -75,12 +75,12 @@ class AudioHDF5Writer(HDF5Writer[tuple[Path, list[tuple[int, float, float]]], No
 
         wav = wav[: 10 * sr]
 
-        label_mat = np.zeros([456, 10 * 1000 // self.label_resolution], dtype=np.int8)
+        label_mat = np.zeros([10 * 1000 // self.label_resolution, 456], dtype=np.int8)
         for lidx, start, end in labels:
             start_tidx = floor(start * 1000 / self.label_resolution)
             end_tidx = ceil(end * 1000 / self.label_resolution)
 
-            label_mat[lidx, start_tidx:end_tidx] = 1
+            label_mat[start_tidx:end_tidx, lidx] = 1
 
         return {wav_filename.name: {"wav": wav, "label": label_mat}}
 

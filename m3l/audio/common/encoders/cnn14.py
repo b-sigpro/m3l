@@ -60,7 +60,7 @@ class CNN14(nn.Sequential):
             projection layer. Defaults to 0.5.
 
     Returns:
-        torch.Tensor: Latent feature tensor of shape ``[B, dim_latent, T]``.
+        torch.Tensor: Latent feature tensor of shape ``[B, T, dim_latent]``.
     """
 
     def __init__(
@@ -72,7 +72,7 @@ class CNN14(nn.Sequential):
         super().__init__()
 
         self.cnn = nn.Sequential(
-            Rearrange("b f t -> b 1 f t"),
+            Rearrange("b t f -> b 1 f t"),
             #
             ConvBlock2d(1, ch := 64, 3, 2, dropout),
             ConvBlock2d(ch, ch := 128, 3, 2, dropout),
@@ -87,4 +87,5 @@ class CNN14(nn.Sequential):
             #
             nn.Dropout(dropout_last),
             nn.Conv1d(2048, dim_latent, 1),
+            Rearrange("b c t -> b t c"),
         )

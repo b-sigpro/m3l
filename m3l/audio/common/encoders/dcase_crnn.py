@@ -51,7 +51,7 @@ class CRNN(nn.Module):
             Defaults to 0.5.
 
     Returns:
-        torch.Tensor: Encoded feature sequence of shape ``[B, C, T]``, where
+        torch.Tensor: Encoded feature sequence of shape ``[B, T, C]``, where
         ``B`` is the batch size, ``C`` is the channel dimension, and ``T`` is
         the temporal length.
     """
@@ -66,7 +66,7 @@ class CRNN(nn.Module):
         super().__init__()
 
         self.cnn = nn.Sequential(
-            Rearrange("b (c f) t -> b c f t", c=1),
+            Rearrange("b t (c f) -> b c f t", c=1),
             Conv2dBlock(1, 16, (2, 2), dropout),  # F=64
             Conv2dBlock(16, 32, (2, 2), dropout),  # F=32
             Conv2dBlock(32, 64, (2, 1), dropout),  # F=16
@@ -74,7 +74,7 @@ class CRNN(nn.Module):
             Conv2dBlock(128, 128, (2, 1), dropout),  # F=4
             Conv2dBlock(128, 128, (2, 1), dropout),  # F=2
             Conv2dBlock(128, 128, (2, 1), dropout),  # F=1
-            Rearrange("b c 1 t -> b c t"),
+            Rearrange("b c 1 t -> b t c"),
         )
 
         self.dim_emb = dim_emb
@@ -82,9 +82,9 @@ class CRNN(nn.Module):
             self.lin_emb = nn.Sequential(nn.Conv1d(128 + dim_emb, 128, 1), nn.Dropout(dropout_emb))
 
         self.gru = nn.Sequential(
-            Rearrange("b c t -> b t c"),
+            nn.Identity(),  # For checkpoint compatibility.
             SingleOutputGRU(128, 128, 2, batch_first=True, dropout=dropout_rnn, bidirectional=True),
-            Rearrange("b t c -> b c t"),
+            nn.Identity(),  # For checkpoint compatibility.
             nn.Dropout(dropout),
         )
 
@@ -93,9 +93,11 @@ class CRNN(nn.Module):
 
         if self.dim_emb is not None:
             h_emb = rearrange(feats["emb"], "b t c -> b c t")
-            h_emb = fn.adaptive_avg_pool1d(h_emb, h.shape[-1])  # [B, C, T]
+            h_emb = fn.adaptive_avg_pool1d(h_emb, h.shape[1])
+            h_emb = rearrange(h_emb, "b c t -> b t c")
 
-            h = self.lin_emb(torch.concat((h, h_emb), dim=1))
+            h = torch.concat((h, h_emb), dim=-1)
+            h = self.lin_emb(h.transpose(-2, -1)).transpose(-2, -1)
 
         h = self.gru(h)
 

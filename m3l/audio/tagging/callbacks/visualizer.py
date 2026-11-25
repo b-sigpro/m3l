@@ -41,7 +41,7 @@ class VisualizerCallback(lt.Callback):
         # plot predictions
         fig, axs = plt.subplots(3, 1, figsize=[8, 8])
 
-        axs[0].imshow(dump.logx, origin="lower", aspect="auto")
+        axs[0].imshow(dump.logx.T, origin="lower", aspect="auto")
 
         lorder = np.argsort(10 * dump.y + dump.y_pred)[-20:][::-1]
 

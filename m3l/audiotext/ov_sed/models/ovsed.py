@@ -5,8 +5,6 @@
 # Copyright (c) 2025 National Institute of Advanced Industrial Science and Technology (AIST), Japan
 
 
-from einops import rearrange
-
 import torch
 from torch import nn
 
@@ -116,7 +114,7 @@ class OpenVocabularySEDModel(nn.Module):
         return_logits: bool = False,
         return_weak: bool = False,
     ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
-        emb_audio = rearrange(self.audio_encoder(feats), "b c t -> b t c")
+        emb_audio = self.audio_encoder(feats)
         emb_label = self.text_encoder(labels)
 
         emb_audio = self.norm1_a(emb_audio)
@@ -132,9 +130,9 @@ class OpenVocabularySEDModel(nn.Module):
         if return_all:
             emb_audio = torch.stack(emb_audio_list, dim=0)
             emb_label = torch.stack(emb_label_list, dim=0)
-            y_str = torch.einsum("nbtc,nblc->nblt", emb_audio, emb_label)
+            y_str = torch.einsum("nbtc,nblc->nbtl", emb_audio, emb_label)
         else:
-            y_str = torch.einsum("btc,blc->blt", emb_audio, emb_label)
+            y_str = torch.einsum("btc,blc->btl", emb_audio, emb_label)
 
         y_weak = self.clip_head(emb_label)
 

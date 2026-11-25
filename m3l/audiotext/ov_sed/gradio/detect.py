@@ -135,11 +135,11 @@ class OpenVocabularySED:
             model_input = torch.from_numpy(waveform).unsqueeze(0).to(self.device)
 
             prediction, context = self.model(model_input, [labels], return_context=True)
-            logx = context["logx"].detach().float().cpu().numpy().squeeze(0)
+            logx = context["logx"].detach().float().cpu().numpy().squeeze(0).T
             if logx.ndim != 2:
                 raise ValueError(f"Unexpected logx shape: {logx.shape}")
 
-            scores = prediction.squeeze(0).detach().float().cpu().numpy()
+            scores = prediction.squeeze(0).detach().float().cpu().numpy().T
             assert scores.shape[0] == len(labels), f"Expected {len(labels)} labels, received {scores.shape[0]}."
 
         return waveform, duration, labels, logx, scores
