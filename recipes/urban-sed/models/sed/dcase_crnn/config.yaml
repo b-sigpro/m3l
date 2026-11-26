@@ -52,14 +52,16 @@ datamodule:
       _target_: m3l.audio.common.datasets.FrameLabeledHDF5Dataset
       dataset_path: ${hdf5_path}/strong.${sample_rate}hz_64ms.train.hdf5
 
-  train_batch_size_list: [4]
+  train_batch_size_list:
+    - ${eval:"32 // ${n_gpus}"}
 
   val_dataset_fn_dict:
     strong:
       _partial_: true
       _target_: m3l.audio.common.datasets.FrameLabeledHDF5Dataset
       dataset_path: ${hdf5_path}/strong.${sample_rate}hz_64ms.validate.hdf5
-  val_batch_size_list: [4]
+  val_batch_size_list:
+    - ${eval:"32 // ${n_gpus}"}
   
 
 task:

@@ -67,7 +67,7 @@ datamodule:
     dataset_path: ${hdf5_prefix}.eval.hdf5
     grp_list: ${hdf5_prefix}.eval.json
 
-  batch_size: 16
+  batch_size: ${eval:"128 // ${n_gpus}"}
   num_workers: 12
   
 

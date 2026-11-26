@@ -27,7 +27,9 @@ datamodule:
       prob_cast_upper_label: 0.2
       prob_drop_positive_labels : 0.0
       n_labels: ${n_labels}
-  train_batch_size_list: [16, 16]
+  train_batch_size_list:
+    - ${eval:"128 // ${n_gpus}"}
+    - ${eval:"128 // ${n_gpus}"}
 
   val_dataset_fn_dict:
     strong:
