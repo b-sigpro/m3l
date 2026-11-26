@@ -1,6 +1,8 @@
 # Copyright (C) 2025 National Institute of Advanced Industrial Science and Technology (AIST)
 # SPDX-License-Identifier: MIT
 
+import warnings
+
 import numpy as np
 
 import torch
@@ -18,6 +20,11 @@ class Mixup(nn.Module):
 
     def __init__(self, beta: float = 0.2, hard: bool = False):
         super().__init__()
+        warnings.warn(
+            "m3l.audio.common.preprocessors.Mixup is deprecated. Use m3l.common.transforms.Mixup instead.",
+            FutureWarning,
+            stacklevel=2,
+        )
 
         self.beta = beta
         self.hard = hard

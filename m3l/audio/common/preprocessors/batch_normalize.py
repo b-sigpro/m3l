@@ -1,6 +1,8 @@
 # Copyright (C) 2025 National Institute of Advanced Industrial Science and Technology (AIST)
 # SPDX-License-Identifier: MIT
 
+import warnings
+
 import torch
 from torch import nn
 
@@ -19,6 +21,12 @@ class BatchNormalize(nn.Module):
 
     def __init__(self, num_channels):
         super().__init__()
+        warnings.warn(
+            "m3l.audio.common.preprocessors.BatchNormalize is deprecated. "
+            "Use m3l.common.transforms.BatchNormalize instead.",
+            FutureWarning,
+            stacklevel=2,
+        )
 
         self.bn = nn.BatchNorm1d(num_channels)
 

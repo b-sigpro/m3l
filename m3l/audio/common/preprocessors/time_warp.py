@@ -1,6 +1,8 @@
 # Copyright (C) 2025 National Institute of Advanced Industrial Science and Technology (AIST)
 # SPDX-License-Identifier: MIT
 
+import warnings
+
 import numpy as np
 
 import torch
@@ -16,6 +18,14 @@ class TimeWarp(nn.Module):
     Args:
         None
     """
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        warnings.warn(
+            "m3l.audio.common.preprocessors.TimeWarp is deprecated. Use m3l.common.transforms.TimeWarp instead.",
+            FutureWarning,
+            stacklevel=2,
+        )
 
     def forward(self, x: torch.Tensor, y: torch.Tensor | None):
         if self.training:

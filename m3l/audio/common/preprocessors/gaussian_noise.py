@@ -1,6 +1,8 @@
 # Copyright (C) 2025 National Institute of Advanced Industrial Science and Technology (AIST)
 # SPDX-License-Identifier: MIT
 
+import warnings
+
 import torch
 from torch import nn
 
@@ -15,6 +17,12 @@ class GaussianNoise(nn.Module):
 
     def __init__(self, max_scale: float = 0.2):
         super().__init__()
+        warnings.warn(
+            "m3l.audio.common.preprocessors.GaussianNoise is deprecated. "
+            "Use m3l.common.transforms.GaussianNoise instead.",
+            FutureWarning,
+            stacklevel=2,
+        )
 
         self.max_scale = max_scale
 

@@ -31,6 +31,9 @@ Transforms
     NormalizeBoundingBoxes
     RandomChoice
     RangeRandomCrop
+    RandomCrop
+    Resize
+    TorchvisionTransform
 
 Metrics
 ^^^^^^^

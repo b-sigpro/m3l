@@ -78,9 +78,9 @@ task:
   preprocessor:
     _target_: m3l.common.preprocessors.Preprocessor
     transforms:
-      - _target_: m3l.common.preprocessors.Scale
+      - _target_: m3l.audio.common.transforms.Scale
         normalize: "none"
-      - _target_: m3l.common.preprocessors.MelSpectrogram
+      - _target_: m3l.audio.common.transforms.MelSpectrogram
         sample_rate: ${sample_rate}
         n_fft: ${n_fft}
         hop_length: ${hop_length}
@@ -88,26 +88,26 @@ task:
         output_key: x
         power: 1.0
         drop_input: true
-      - _target_: m3l.common.preprocessors.AmplitudeToDB
+      - _target_: m3l.audio.common.transforms.AmplitudeToDB
         input_key: x
         output_key: logx
         stype: magnitude
         amin: 1e-5
         drop_input: true
-      - _target_: m3l.common.preprocessors.Clamp
+      - _target_: m3l.common.transforms.Clamp
         input_keys: logx
         min_value: -50
         max_value: 80
-      - _target_: m3l.common.preprocessors.BatchNormalize
+      - _target_: m3l.common.transforms.BatchNormalize
         input_keys: logx
         num_channels: ${n_mels}
-      - _target_: m3l.common.preprocessors.Clamp
+      - _target_: m3l.common.transforms.Clamp
         input_keys: logx
-      - _target_: m3l.common.preprocessors.Mixup
+      - _target_: m3l.common.transforms.Mixup
         input_keys: logx
         target_keys: y
         beta: 1.0
-      - _target_: m3l.common.preprocessors.SpecAugment
+      - _target_: m3l.audio.common.transforms.SpecAugment
         input_keys: logx
         n_time_masks: 2
         time_mask_param: 64

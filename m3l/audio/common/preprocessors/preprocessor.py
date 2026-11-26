@@ -12,7 +12,7 @@ from torch import nn
 from torchaudio.transforms import AmplitudeToDB, MelSpectrogram
 
 from m3l.common.nn import TupleSequential
-from m3l.common.preprocessors import Inputs, Targets
+from m3l.common.preprocessors.preprocessor import Inputs, Targets
 
 
 class Preprocessor(nn.Module):

@@ -3,6 +3,8 @@
 
 from typing import Literal
 
+import warnings
+
 import numpy as np
 from scipy.stats import truncnorm
 
@@ -24,6 +26,11 @@ class Scale(nn.Module):
 
     def __init__(self, normalize: Literal["std", "max", "none"] | bool = "std"):
         super().__init__()
+        warnings.warn(
+            "m3l.audio.common.preprocessors.Scale is deprecated. Use m3l.audio.common.transforms.Scale instead.",
+            FutureWarning,
+            stacklevel=2,
+        )
 
         self.normalize = normalize
 

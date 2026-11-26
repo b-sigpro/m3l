@@ -7,16 +7,18 @@ import torch
 
 import pytest
 
-from m3l.common.preprocessors import (
+from m3l.audio.common.transforms import (
     AmplitudeToDB,
+    MelSpectrogram,
+    Scale,
+    SpecAugment,
+)
+from m3l.common.transforms import (
     BatchNormalize,
     Clamp,
     GaussianNoise,
-    MelSpectrogram,
     Mixup,
     Normalize,
-    Scale,
-    SpecAugment,
     TimeRoll,
     TimeWarp,
 )

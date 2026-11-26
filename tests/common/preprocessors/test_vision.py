@@ -7,7 +7,7 @@ from torchvision.transforms import v2
 
 import pytest
 
-from m3l.common.preprocessors import RandomCrop, Resize, TorchvisionTransform
+from m3l.visual.common.transforms import RandomCrop, Resize, TorchvisionTransform
 
 
 @pytest.mark.parametrize(

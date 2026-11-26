@@ -26,24 +26,25 @@ Postprocessors
 
     MedianFilter
 
-Preprocessors
-^^^^^^^^^^^^^
+Transforms
+^^^^^^^^^^
 
-.. currentmodule:: m3l.audio.common.preprocessors
+.. currentmodule:: m3l.audio.common.transforms
 
 .. autosummary::
     :toctree: generated/
 
-    BatchNormalize
-    Clamp
-    GaussianNoise
-    Mixup
-    Normalize
-    Preprocessor
+    AmplitudeToDB
+    MelSpectrogram
     Scale
     SpecAugment
-    TimeRoll
-    TimeWarp
+
+Legacy preprocessors
+^^^^^^^^^^^^^^^^^^^^
+
+The old audio preprocessor and its tensor transforms are retained for
+checkpoint and configuration compatibility. New configurations should use
+:class:`m3l.common.preprocessors.Preprocessor` with the new transforms.
 
 Encoders
 ^^^^^^^^

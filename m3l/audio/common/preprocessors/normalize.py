@@ -1,6 +1,8 @@
 # Copyright (C) 2025 National Institute of Advanced Industrial Science and Technology (AIST)
 # SPDX-License-Identifier: MIT
 
+import warnings
+
 import torch
 from torch import nn
 
@@ -15,6 +17,11 @@ class Normalize(nn.Module):
 
     def __init__(self, num_channels, momentum=0.99):
         super().__init__()
+        warnings.warn(
+            "m3l.audio.common.preprocessors.Normalize is deprecated. Use m3l.common.transforms.Normalize instead.",
+            FutureWarning,
+            stacklevel=2,
+        )
 
         self.momentum = momentum
 
