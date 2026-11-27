@@ -30,3 +30,16 @@
 - For unbatched data, omit `B`.
 - Keep target coordinate axes aligned with their inputs; append a class or feature axis only when required by the target representation.
 - Convert to library-specific layouts at processing or model boundaries (e.g., channel-first CNN inputs or microphone-first signal processing), and convert back at shared interfaces. Use `(B, N, D)` for tokenized features at multimodal fusion boundaries, where `N` is the token count.
+
+## Dataset entry naming
+
+- Prefer `wav` for audio waveforms and `label` for class annotations in HDF5 entries, consistent with existing audio datasets.
+- Prefer dictionaries for new Dataset outputs, using `wav` for waveforms, `y` for class targets, and `filename` for the sample identifier (HDF5 group name when applicable), following the convention in `feature/av-ssl`.
+- Use descriptive keys for additional task-specific targets (e.g., `accdoa` for activity-coupled direction vectors). Avoid requiring unused fields.
+- Existing tuple-based datasets may retain their interfaces for compatibility; migrate them separately when needed.
+
+## Documentation
+
+- When adding or changing public APIs, classes, functions, or user-facing behavior, update the corresponding documentation under `docs/source/` in the same change.
+- Register new public APIs in the appropriate API reference and update examples, input/output shapes, configuration options, and limitations as applicable.
+- When reviewing changes, check that the documentation is consistent with the implementation and that new pages are reachable from the documentation navigation.

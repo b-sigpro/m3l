@@ -27,7 +27,10 @@ class BatchNormalize(SameDomainTransform):
     def transform(self, value: torch.Tensor) -> torch.Tensor:
         channel_dim = self.channel_dim % value.ndim
         value = value.movedim(channel_dim, 1)
-        value = self.bn(value)
+        shape = value.shape
+        if value.ndim > 3:
+            value = value.flatten(start_dim=2)
+        value = self.bn(value).reshape(shape)
 
         return value.movedim(1, channel_dim)
 
@@ -299,13 +302,13 @@ class TimeWarp(nn.Module):
 
 
 class Concat(nn.Module):
-    """Concatenate input tensors along a configurable dimension."""
+    """Concatenate input tensors along the last dimension by default."""
 
     def __init__(
         self,
         input_keys: Iterable[str],
         output_key: str,
-        dim: int = 1,
+        dim: int = -1,
         drop_input: bool = True,
     ):
         super().__init__()

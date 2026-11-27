@@ -145,3 +145,21 @@ def test_augmentation_is_disabled_in_eval(factory):
 
     torch.testing.assert_close(features["logmel"], value)
     torch.testing.assert_close(targets["y"], value)
+
+
+def test_multichannel_batch_normalize():
+    value = torch.randn(2, 16, 8, 4)
+    features, _ = BatchNormalize(8, channel_dim=-2)({"logmel": value})
+    assert features["logmel"].shape == value.shape
+    torch.testing.assert_close(features["logmel"].mean(dim=(0, 1, 3)), torch.zeros(8), atol=1e-6, rtol=0)
+
+
+@pytest.mark.parametrize("layout, shape", [("BTF", (2, 101, 64, 4)), ("BFT", (2, 64, 101, 4))])
+def test_multichannel_mel_spectrogram(layout, shape):
+    transform = MelSpectrogram(sample_rate=16_000, n_fft=400, hop_length=160, n_mels=64, layout=layout)
+    wav = torch.randn(2, 16_000, 4)
+    features, _ = transform({"wav": wav})
+    assert features["mel"].shape == shape
+    for m in range(4):
+        expected, _ = transform({"wav": wav[..., m]})
+        torch.testing.assert_close(features["mel"][..., m], expected["mel"])

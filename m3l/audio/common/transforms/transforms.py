@@ -49,7 +49,12 @@ class AmplitudeToDB(nn.Module):
 
         value = inputs[self.input_key]
         # torchaudio treats 3-D inputs as unbatched multi-channel spectrograms.
-        value = self.transform(value.unsqueeze(1)).squeeze(1) if value.ndim == 3 else self.transform(value)
+        if value.ndim == 3:
+            value = self.transform(value.unsqueeze(1)).squeeze(1)
+        elif value.ndim == 4:
+            value = self.transform(value.movedim(-1, 1)).movedim(1, -1)
+        else:
+            value = self.transform(value)
 
         inputs[self.output_key] = value
         if self.drop_input and self.output_key != self.input_key:
@@ -63,7 +68,8 @@ class MelSpectrogram(nn.Module):
 
     ``power`` follows torchaudio: ``2.0`` is a power spectrogram (the default),
     while ``1.0`` produces the magnitude spectrogram used by the legacy code.
-    The default output layout is ``BTF``; use ``BFT`` for torchaudio's layout.
+    Inputs are (B, T) or (B, T, M). Outputs are (B, T, F) or (B, T, F, M).
+    With ``layout="BFT"``, frequency precedes time; microphones remain last.
     """
 
     def __init__(
@@ -100,9 +106,13 @@ class MelSpectrogram(nn.Module):
     ) -> tuple[Inputs, Targets | None]:
         inputs = dict(inputs)
 
-        mel = self.transform(inputs[self.input_key])
+        wav = inputs[self.input_key]
+        multichannel = wav.ndim == 3
+        mel = self.transform(wav.transpose(1, 2) if multichannel else wav)
         if self.layout == "BTF":
             mel = mel.transpose(-2, -1)
+        if multichannel:
+            mel = mel.movedim(1, -1)
 
         inputs[self.output_key] = mel
         if self.drop_input and self.output_key != self.input_key:
@@ -122,9 +132,9 @@ class Scale(SameDomainTransform):
 
     def transform(self, wav: torch.Tensor) -> torch.Tensor:
         if self.normalize == "std":
-            wav = wav / wav.square().mean(dim=-1, keepdim=True).sqrt().clip(1e-8)
+            wav = wav / wav.square().mean(dim=1, keepdim=True).sqrt().clip(1e-8)
         elif self.normalize == "max":
-            wav = wav / wav.abs().amax(dim=-1, keepdim=True).clip(1e-8)
+            wav = wav / wav.abs().amax(dim=1, keepdim=True).clip(1e-8)
 
         if self.training:
             shape = (wav.shape[0],) + (1,) * (wav.ndim - 1)
