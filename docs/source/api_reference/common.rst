@@ -45,6 +45,7 @@ Callbacks
 .. autosummary::
     :toctree: generated/
 
+    EvalModeCallback
     ExponentialWarmupAnnealerCallback
     VisualizerCallback
 
