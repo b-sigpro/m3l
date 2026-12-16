@@ -64,6 +64,13 @@ M3L is licensed under the [MIT License](LICENSE), except for the following files
 
 Please refer to the linked license files before reusing or redistributing these components.
 
+## Publications
+
+M3L has been used in the following studies:
+
+- S. Sakurai, Y. Kandori, Y. Bando, K. Imoto, and M. Onishi, "[DOOM-SED: Downstream-Oriented Open-Vocabulary Model for Sound Event Detection](https://dcase.community/documents/workshop2026/proceedings/DCASE2026Workshop_Sakurai_75.pdf)," *DCASE Workshop*, 2026. **(Best Paper Award)**
+- S. Sakurai, Y. Bando, K. Imoto, and M. Onishi, "[General-Purpose Audio-Visual Sounding Object Localization Based on Semi-Automatic Annotation](https://doi.org/10.1109/LSP.2026.3712286)," *IEEE Signal Processing Letters*, vol. 33, pp. 2949–2953, 2026.
+
 ## Acknowledgement
 
 - Part of this software was developed in a project commissioned by the New Energy and Industrial Technology Development Organization (NEDO).
