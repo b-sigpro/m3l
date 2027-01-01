@@ -22,7 +22,7 @@ import librosa
 
 @attrs.define(slots=False, field_transformer=reorder_fields)
 class DetectPipeline(BasePipeline):
-    model_path: Path
+    model_path: str
     device: str = "cuda"
 
     overwrite_config: dict[str, Any] | None = None

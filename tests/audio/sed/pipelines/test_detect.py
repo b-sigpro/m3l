@@ -80,7 +80,7 @@ def test_detect_pipeline(monkeypatch, tmp_path, mode, duration, save_context, us
     detect.DetectPipeline.main()
 
     loader.assert_called_once()
-    assert loader.call_args.args == (model_path, "merged_config.yaml")
+    assert loader.call_args.args == (str(model_path), "merged_config.yaml")
     assert loader.call_args.kwargs["device"] == "cpu"
     assert loader.call_args.kwargs["overwrite_config"].sample_rate == sample_rate
 

@@ -22,8 +22,7 @@ PRINT_VARIABLES = cmd job_ops sample_rate label_resolution train_path tag infere
 
 # stage0: prepare dataset
 stage0_dependencies = \
-	.0_prepare_dataset.done \
-	hdf5/
+	.0_prepare_dataset.done
 
 .0_prepare_dataset.done:
 	python ./scripts/0_prepare_dataset.py
@@ -47,7 +46,7 @@ stage1_dependencies = \
 stage2_dependencies = \
 	$(TRAIN_SPLITS:%=.make_hdf5_strong.$(sample_rate)hz_$(label_resolution)ms.%.done)
 
-.make_hdf5_strong.$(sample_rate)hz_$(label_resolution)ms.%.done: | stage1
+.make_hdf5_strong.$(sample_rate)hz_$(label_resolution)ms.%.done: | stage1 hdf5/
 	$(cmd) mpi $(job_ops) --n_procs=40 jobs/make_hdf5_strong.$(sample_rate)hz_$(label_resolution)ms/$*.log -- \
 		python ./scripts/2_make_hdf5_strong.py $* --sample_rate=$(sample_rate) --label_resolution=$(label_resolution) --parallel
 	touch $@
